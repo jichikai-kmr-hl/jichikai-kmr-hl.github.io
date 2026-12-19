@@ -843,7 +843,9 @@ window.SITE_CONTENT = {
     }
   ],
   "settings": {
-    "topNewsCount": 5,
+    "topNewsCount": 10,
+    "topHandoutsCount": 10,
+    "topNewsTitleOnly": true,
     "topEventsMonths": 3,
     "topRecentMonths": 3,
     "heroIntervalMs": 10000

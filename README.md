@@ -23,16 +23,17 @@
 
 ```
 pr-homepage/
-├── index.html          … トップ（最新お知らせ・行事予定・最新広報紙・各種配布物・ML参加QR）
+├── index.html          … トップ（最新お知らせ・各種情報・広報 タウンタウン・行事予定・生活情報・新情報メール配信登録）
 ├── news.html           … 過去のお知らせ（年月別）
 ├── events.html         … 年間行事予定（CSV描画）
-├── newsletters.html    … 広報紙アーカイブ（年別・見出し概要）
-├── handouts.html       … 各種配布物（年月別・CSV描画）
-├── rules.html          … 規約・規程一覧
-├── useful.html         … お役立ち情報（船橋市リンク等）
+├── newsletters.html    … 広報 タウンタウン（年別・見出し概要）
+├── handouts.html       … 各種情報（年月別・CSV描画）
+├── rules.html          … 規約・規程一覧（メニューからは外し、ファイルは残す）
+├── useful.html         … 生活情報（船橋市リンク等）
+├── preview/            … 役員会確認用。正式採用後も削除せず残す
 ├── css/style.css       … 共通デザイン
-├── js/                 … お知らせ・行事・広報紙・各種配布物の描画
-├── data/               … CSV（お知らせ・行事・広報紙・各種配布物）
+├── js/                 … お知らせ・行事・広報 タウンタウン・各種情報の描画
+├── data/               … CSV（お知らせ・行事・広報 タウンタウン・各種情報）
 ├── assets/
 │   ├── logo.png            … 自治会公式ロゴ（丸・左画像）
 │   ├── logo-full.png       … 同ロゴ（切り出し原寸）
@@ -53,15 +54,16 @@ pr-homepage/
 
 | 要件 | ページ |
 |------|--------|
-| 1. お知らせ（最新最大5件） | `index.html` |
+| 1. お知らせ（最新最大10件・見出しだけ） | `index.html` |
 | 1. 過去お知らせ（年月別） | `news.html` |
-| 2. 最新広報紙リンク・見出し | `index.html` / `newsletters.html` |
-| 2. 過去広報紙（年別・概要） | `newsletters.html` |
-| 3. 各種配布物（年月別 PDF） | `handouts.html`（トップは直近3件） |
-| 4. 規約・規程 | `rules.html`（トップは導線のみ） |
-| 5. お役立ち情報 | `useful.html` |
-| 6. 広報ML参加QR | `index.html` の「メール配信」セクション |
-| 7. 年間行事予定 | `events.html`（トップは直近3ヶ月） |
+| 2. 最新の広報 タウンタウン・見出し | `index.html` / `newsletters.html` |
+| 2. 過去の広報 タウンタウン（年別・概要） | `newsletters.html` |
+| 3. 各種情報（年月別 PDF） | `handouts.html`（トップは直近最大10件） |
+| 4. 生活情報 | `useful.html` |
+| 5. 新情報メール配信登録 | `index.html` の登録セクション / `subscribe.html` |
+| 6. 年間行事予定 | `events.html`（トップは直近3ヶ月） |
+
+規約・規程の `rules.html` は残していますが、メニュー・トップの導線からは外しています。確認用の `/preview/` も残しています。
 
 広報ML URL: https://groups.google.com/g/jichikaikmrhlpr
 
@@ -74,7 +76,7 @@ pr-homepage/
 - アクセント: 緑・オレンジ（ロゴの丘・手の輪郭に合わせる）
 - 大きめの文字・丸いカード・シンプルなナビ（高齢の方向けに見やすく）
 
-## お知らせ・広報紙・各種配布物・行事予定の更新（HTML 不要）
+## お知らせ・広報 タウンタウン・各種情報・行事予定の更新（HTML 不要）
 
 CSV を編集してビルドするだけです。詳細は [`data/README.md`](./data/README.md)。
 
@@ -91,8 +93,8 @@ CSV を push すると [Build content from CSV](.github/workflows/build-content.
 | ファイル | 用途 |
 |----------|------|
 | `data/news.csv` | お知らせ（日付・タイトル・本文・リンク） |
-| `data/newsletters.csv` | 広報紙（年月・タイトル・Drive URL・最新フラグ・記事見出し） |
-| `data/handouts.csv` | 各種配布物（年月・タイトル・Drive URL） |
+| `data/newsletters.csv` | 広報 タウンタウン（年月・タイトル・Drive URL・最新フラグ・記事見出し） |
+| `data/handouts.csv` | 各種情報（年月・タイトル・Drive URL） |
 | `data/events.csv` | 年間行事予定（日時・場所・地図・参考リンク・説明） |
 | `data/hero.csv` | キーイメージ（画像名・タイトル・リンクURL） |
 | `build_content.py` | CSV → `js/content-data.js` を生成 |
@@ -101,7 +103,7 @@ CSV を push すると [Build content from CSV](.github/workflows/build-content.
 
 ## 反映前に差し替える箇所
 
-1. **お知らせ・広報紙・各種配布物・行事予定** → 上記 CSV（HTML は触らない）
+1. **お知らせ・広報 タウンタウン・各種情報・行事予定** → 上記 CSV（HTML は触らない）
 2. **規約・規程の Drive リンク** → `rules.html` の各 `href`
 3. **お役立ちリンク** → 市サイト改修時は `useful.html` を確認
 4. **ロゴ・アイキャッチ** → `assets/logo.png` / `assets/hero.jpg`
@@ -184,8 +186,8 @@ Start-Process "C:\Users\kabuk\Documents\work\kmr-hl\pr-homepage\index.html"
 
 ## 運用のポイント
 
-- **トップは最新情報のみ**（お知らせ5件・行事直近3ヶ月・最新広報紙・各種配布物直近・主要導線・ML）
-- **過去・詳細は別ページ**（お知らせ年月別、行事予定、広報紙年別、各種配布物年月別、規約一覧）
+- **トップは最新情報のみ**（お知らせ最大10件・見出しだけ、各種情報最大10件、広報 タウンタウン最新号、行事直近3ヶ月、生活情報、新情報メール配信登録）
+- **過去・詳細は別ページ**（お知らせ年月別、行事予定、広報 タウンタウン年別、各種情報年月別）
 - **個人情報は載せない**（行事・市からのお知らせなど公開可能な情報中心）
 - 紙配布との併用期間を想定し、サイトは「見に来る人向け」、メールは「届ける手段」として役割分担
 

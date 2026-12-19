@@ -1,6 +1,9 @@
 /**
  * CSV から生成した SITE_CONTENT をページに描画する
  * 前提: content-data.js が先に読み込まれていること
+ * - トップのお知らせは settings.topNewsCount 件、各種情報は settings.topHandoutsCount 件
+ * - settings.topNewsTitleOnly が true のとき、トップのお知らせは日付と見出しだけ
+ * - 「配布物」の表示名は「各種情報」
  */
 (function () {
   "use strict";
@@ -147,7 +150,10 @@
       ? '<span class="badge-new">' + esc(item.badge) + "</span>"
       : "";
     var title = badge + esc(item.title);
-    var summary = item.body ? '<p class="news-summary">' + esc(item.body) + "</p>" : "";
+    var summary =
+      item.body && !opts.titleOnly
+        ? '<p class="news-summary">' + esc(item.body) + "</p>"
+        : "";
     var href = newsHref(item);
     var external = /^https?:\/\//i.test(href);
     var target = external ? ' target="_blank" rel="noopener noreferrer"' : "";
@@ -203,7 +209,7 @@
     );
   }
 
-  function renderTopNews(el, news, count, cutoffIso) {
+  function renderTopNews(el, news, count, cutoffIso, titleOnly) {
     var list = news
       .filter(function (item) {
         // 日付で古いか判断できないものは残す
@@ -219,7 +225,7 @@
       return;
     }
     el.innerHTML = list.map(function (item) {
-      return renderNewsItem(item, { archive: false });
+      return renderNewsItem(item, { archive: false, titleOnly: titleOnly });
     }).join("");
   }
 
@@ -591,7 +597,7 @@
     el.innerHTML = html;
   }
 
-  function renderTopHandouts(el, handouts, cutoffIso) {
+  function renderTopHandouts(el, handouts, cutoffIso, count) {
     // 日が無い月は、月末が基準日の3ヶ月前以降なら残す（月の途中では古いか断定しない）
     var recentSource = handouts.filter(function (h) {
       if (!cutoffIso || !h.year || !h.month) return true;
@@ -599,15 +605,15 @@
     });
     if (!recentSource.length) {
       var emptyMsg = handouts.length
-        ? "直近3ヶ月の配布物はありません。"
-        : "各種配布物はまだ登録されていません。";
+        ? "直近3ヶ月の各種情報はありません。"
+        : "各種情報はまだ登録されていません。";
       el.innerHTML =
         '<article class="card"><p class="card-desc">' +
         emptyMsg +
         '</p><p style="margin-top:1rem;margin-bottom:0"><a class="more-link" href="handouts.html">年月別の一覧を見る →</a></p></article>';
       return;
     }
-    var recent = recentSource.slice(0, 3);
+    var recent = recentSource.slice(0, count || 10);
     var listHtml = recent
       .map(function (h) {
         return (
@@ -627,7 +633,7 @@
       '<div class="card-icon" aria-hidden="true">' +
       '<img src="assets/icons/icon-folder.png" width="48" height="48" alt="" />' +
       "</div>" +
-      '<div class="card-label">最近の配布物</div>' +
+      '<div class="card-label">最近の各種情報</div>' +
       '<ul class="link-list" style="margin-top:0.75rem">' +
       listHtml +
       "</ul>" +
@@ -638,7 +644,7 @@
 
   function renderArchiveHandouts(el, handouts) {
     if (!handouts.length) {
-      el.innerHTML = "<p>各種配布物はまだ登録されていません。</p>";
+      el.innerHTML = "<p>各種情報はまだ登録されていません。</p>";
       return;
     }
     // year → month → items
@@ -706,7 +712,9 @@
       showError("content-data.js が見つかりません。python build_content.py を実行してください。");
       return;
     }
-    var count = (data.settings && data.settings.topNewsCount) || 5;
+    var count = (data.settings && data.settings.topNewsCount) || 10;
+    var handoutsCount = (data.settings && data.settings.topHandoutsCount) || 10;
+    var newsTitleOnly = !!(data.settings && data.settings.topNewsTitleOnly);
     var eventsMonths = (data.settings && data.settings.topEventsMonths) || 3;
     var cutoffIso = recentCutoffIso(data.settings);
     var news = data.news || [];
@@ -715,7 +723,7 @@
     var events = data.events || [];
 
     var topNews = document.querySelector('[data-content="top-news"]');
-    if (topNews) renderTopNews(topNews, news, count, cutoffIso);
+    if (topNews) renderTopNews(topNews, news, count, cutoffIso, newsTitleOnly);
 
     var archiveNews = document.querySelector('[data-content="archive-news"]');
     if (archiveNews) renderArchiveNews(archiveNews, news);
@@ -727,7 +735,7 @@
     if (archiveNl) renderArchiveNewsletters(archiveNl, newsletters);
 
     var topHandouts = document.querySelector('[data-content="top-handouts"]');
-    if (topHandouts) renderTopHandouts(topHandouts, handouts, cutoffIso);
+    if (topHandouts) renderTopHandouts(topHandouts, handouts, cutoffIso, handoutsCount);
 
     var archiveHandouts = document.querySelector('[data-content="archive-handouts"]');
     if (archiveHandouts) renderArchiveHandouts(archiveHandouts, handouts);

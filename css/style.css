@@ -474,6 +474,16 @@ a:hover {
   line-height: 1.4;
 }
 
+/* トップの見出し: 20px。2つのまとまりの途中では折り返さない */
+.hero h1.hero-title-split {
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.hero-title-split span {
+  display: inline-block;
+}
+
 .hero p {
   margin: 0;
   color: var(--text-muted);
@@ -2028,6 +2038,27 @@ a:hover {
     padding-left: 0.65rem;
     padding-right: 0.65rem;
   }
+}
+
+/* メールが要らない方への一文 */
+.no-mail-note {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--blue-soft);
+  border-left: 4px solid var(--blue-dark);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  line-height: 1.7;
+}
+
+/* トップのお知らせを見出しだけにしたとき、見出しの下の余白を詰める */
+.news-list[data-content="top-news"] .news-title {
+  margin-bottom: 0;
+}
+
+/* 見出しを言葉のまとまりごとに折り返す */
+.nowrap-phrase {
+  display: inline-block;
 }
 
 /* Print-friendly */
