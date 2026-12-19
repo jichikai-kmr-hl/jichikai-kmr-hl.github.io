@@ -541,43 +541,63 @@
     return h;
   }
 
-  function eventsForYear(D, year) {
-    return (D.events || []).filter(function (e) { return Number(e.year) === year; });
+  function eventIso(e) {
+    return e.year + "-" + pad(e.month) + "-" + pad(e.day || 1);
   }
 
-  function eventsFromYear(D, cy) {
-    return (D.events || []).filter(function (e) { return Number(e.year) >= cy; });
+  function eventIsUpcoming(e) {
+    return eventIso(e) >= todayIsoTokyo();
   }
 
-  function eventsSplit(list) {
-    var today = todayIsoTokyo();
-    var up = [], past = [];
-    list.forEach(function (e) {
-      var iso = e.year + "-" + pad(e.month) + "-" + pad(e.day || 1);
-      (iso >= today ? up : past).push(e);
-    });
-    var h = '<h2 class="sub2">これからの行事</h2><div class="list">';
-    h += up.length ? up.map(function (e) { return eventCard(e, false); }).join("") : '<p class="plead">予定されている行事はありません。</p>';
-    h += "</div>";
-    if (past.length) {
-      h += '<h2 class="sub2">終わった行事</h2><div class="list">' + past.slice().reverse().map(function (e) { return eventCard(e, true); }).join("") + "</div>";
-    }
-    return h;
+  function eventsUpcoming(D) {
+    return (D.events || []).filter(eventIsUpcoming);
+  }
+
+  function eventsEnded(D) {
+    return (D.events || []).filter(function (e) { return !eventIsUpcoming(e); });
+  }
+
+  function eventsEndedForYear(D, year) {
+    return eventsEnded(D).filter(function (e) { return Number(e.year) === year; });
+  }
+
+  function yearsWithEndedEvents(ended) {
+    var counts = yearCounts(ended, function (e) { return Number(e.year); });
+    var years = Object.keys(counts).map(Number).filter(function (y) {
+      return counts[y] > 0;
+    }).sort(function (a, b) { return b - a; });
+    return { years: years, counts: counts };
+  }
+
+  function eventsUpcomingHtml(list) {
+    var h = '<h2 class="sub2">これからの行事</h2>';
+    if (!list.length) return h + '<p class="plead">現在、予定されている行事はありません。</p>';
+    h += '<div class="list">';
+    list.forEach(function (e) { h += eventCard(e, false); });
+    return h + "</div>";
+  }
+
+  function eventsEndedHtml(list) {
+    var h = '<div class="list">';
+    list.slice().reverse().forEach(function (e) { h += eventCard(e, true); });
+    return h + "</div>";
+  }
+
+  function missingEventYear() {
+    return '<p class="plead">該当する年の行事はありません。</p>';
   }
 
   function eventsHome(D) {
-    var cy = currentYear();
-    var shown = eventsFromYear(D, cy);
-    var h = shown.length ? eventsSplit(shown) : emptyThisYear();
-    var counts = yearCounts(D.events, function (e) { return Number(e.year); });
-    h += yearArchiveSection("events", pastYearList(counts, cy), counts);
+    var h = eventsUpcomingHtml(eventsUpcoming(D));
+    var archive = yearsWithEndedEvents(eventsEnded(D));
+    h += yearArchiveSection("events", archive.years, archive.counts);
     return h;
   }
 
   function eventsYear(D, year) {
-    var items = eventsForYear(D, year);
-    if (!items.length) return missingYear();
-    return eventsSplit(items);
+    var items = eventsEndedForYear(D, year);
+    if (!items.length) return missingEventYear();
+    return eventsEndedHtml(items);
   }
 
   function usefulTiles() {
@@ -680,8 +700,8 @@
   function renderEvents(D) {
     var year = queryYear();
     if (year != null) {
-      var items = eventsForYear(D, year);
-      var body = items.length ? eventsYear(D, year) : missingYear();
+      var items = eventsEndedForYear(D, year);
+      var body = items.length ? eventsYear(D, year) : missingEventYear();
       return pageShell("行事予定（" + year + "年）", "", body, yearChildOpts("events"));
     }
     return pageShell("行事予定", "", eventsHome(D));
