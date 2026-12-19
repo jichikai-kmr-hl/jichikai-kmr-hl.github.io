@@ -264,7 +264,9 @@ def main() -> None:
         "hero": hero,
         "events": events,
         "settings": {
-            "topNewsCount": 5,
+            "topNewsCount": 10,
+            "topHandoutsCount": 10,
+            "topNewsTitleOnly": True,
             "topEventsMonths": 3,
             # トップから外す境界。閲覧日（日本時間）のこの月数より前。一覧ページには影響しない。
             "topRecentMonths": 3,
