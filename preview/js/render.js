@@ -494,4 +494,12 @@
   window.addEventListener("hashchange", function () { if (PAGE === "news") render(); });
 
   render();
+
+  if ("serviceWorker" in navigator) {
+    var host = location.hostname;
+    var local = host === "localhost" || host === "127.0.0.1";
+    if (location.protocol === "https:" || local) {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+    }
+  }
 })();

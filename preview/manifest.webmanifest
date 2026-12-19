@@ -1,0 +1,25 @@
+{
+  "name": "小室ハイランド自治会（確認用）",
+  "short_name": "小室ハイランド",
+  "description": "小室ハイランド自治会の確認用ホームページ。お知らせ・広報紙・行事予定などをご覧いただけます。",
+  "start_url": "/preview/",
+  "scope": "/preview/",
+  "display": "standalone",
+  "background_color": "#F7F9FB",
+  "theme_color": "#1B5E7A",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
