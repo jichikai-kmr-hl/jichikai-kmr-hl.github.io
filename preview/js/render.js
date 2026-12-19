@@ -9,10 +9,9 @@
   var SITE = "https://jichikai-kmr-hl.github.io/";
   var PAGE = document.body.getAttribute("data-page") || "home";
   var app = document.getElementById("app");
-  var pastOpen = false;
 
   var USEFUL = [
-    { name: "ごみ・資源", items: [
+    { id: "gomi", name: "ごみ・資源", ic: '<path d="M10 16h28l-2 24H12z"/><path d="M8 16h32"/><path d="M18 16V12h12v4"/><path d="M20 22v12M28 22v12"/>', items: [
       { url: "https://www.city.funabashi.lg.jp/kurashi/gomi/index.html", title: "船橋市 ごみ・リサイクル（総合）", desc: "市公式 · 分別・収集の案内一覧" },
       { url: "https://www.city.funabashi.lg.jp/kurashi/gomi/001/index.html", title: "家庭ごみの出し方・収集日", desc: "市公式 · 収集日・出し方の記事一覧" },
       { url: "https://www.city.funabashi.lg.jp/kurashi/gomi/001/syuusyuubi.html", title: "家庭ごみの収集日", desc: "市公式 · 収集日の案内" },
@@ -21,26 +20,26 @@
       { url: "https://www.city.funabashi.lg.jp/kurashi/gomi/001/dasikata.html", title: "家庭ごみの出し方", desc: "市公式 · 可燃・不燃・資源など" },
       { url: "https://www.city.funabashi.lg.jp/kurashi/gomi/001/5353.html", title: "50音別ごみ分別一覧表", desc: "市公式 · 品目から分別を調べる" }
     ]},
-    { name: "各種申請・手続き", items: [
+    { id: "shinsei", name: "各種申請・手続き", ic: '<rect x="12" y="8" width="24" height="32" rx="3"/><path d="M18 18h12M18 24h12M18 30h8"/>', items: [
       { url: "https://www.city.funabashi.lg.jp/", title: "船橋市 公式ホームページ", desc: "市トップ" },
       { url: "https://www.city.funabashi.lg.jp/kurashi/index.html", title: "暮らし・手続き", desc: "市公式 · 住民票・戸籍・各種手続き" },
       { url: "https://www.city.funabashi.lg.jp/kurashi/online/index.html", title: "オンライン申請・届出サービス", desc: "市公式 · 電子申請の入口" },
       { url: "https://www.city.funabashi.lg.jp/kurashi/online/p077332.html", title: "船橋市のオンライン申請（スマート申請）", desc: "市公式 · 申請サービスの案内" }
     ]},
-    { name: "防災・安全", items: [
+    { id: "bousai", name: "防災・安全", ic: '<path d="M24 6l16 6v12c0 10-7 16-16 18C15 40 8 34 8 24V12z"/><path d="M24 16v10"/><circle cx="24" cy="31" r="1.6" fill="currentColor"/>', items: [
       { url: "https://www.city.funabashi.lg.jp/bousai/index.html", title: "船橋市防災ポータルサイト", desc: "市公式 · 防災情報の総合入口" },
       { url: "https://www.city.funabashi.lg.jp/bousai/hazardmap/index.html", title: "船橋市ハザードマップ", desc: "市公式 · 洪水・地震・津波など" },
       { url: "https://www.city.funabashi.lg.jp/bousai/map/index.html", title: "各種防災マップ", desc: "市公式 · マップ・避難関連情報" },
       { url: "https://www.city.funabashi.lg.jp/bousai/map/p009037.html", title: "ハザードマップの閲覧方法", desc: "市公式 · 使い方の説明" }
     ]},
-    { name: "健康・福祉・子育て", items: [
+    { id: "kenkou", name: "健康・福祉・子育て", ic: '<path d="M24 40s-14-8.5-14-18a8 8 0 0 1 14-5 8 8 0 0 1 14 5c0 9.5-14 18-14 18z"/>', items: [
       { url: "https://www.city.funabashi.lg.jp/kenkou/index.html", title: "健康・福祉・衛生", desc: "市公式 · 健康・医療・衛生の総合" },
       { url: "https://www.city.funabashi.lg.jp/kenkou/fukushi/index.html", title: "福祉", desc: "市公式 · 福祉制度・支援" },
       { url: "https://www.city.funabashi.lg.jp/kenkou/kaigo/index.html", title: "介護保険", desc: "市公式 · 介護の手続き・サービス" },
       { url: "https://www.city.funabashi.lg.jp/kodomo/index.html", title: "子ども・子育て", desc: "市公式 · 子育て支援の総合" },
       { url: "https://www.city.funabashi.lg.jp/kodomo/hoiku/index.html", title: "保育・幼稚園など", desc: "市公式 · 保育施設の案内" }
     ]},
-    { name: "その他", items: [
+    { id: "other", name: "その他", ic: '<circle cx="14" cy="24" r="3" fill="currentColor"/><circle cx="24" cy="24" r="3" fill="currentColor"/><circle cx="34" cy="24" r="3" fill="currentColor"/>', items: [
       { url: "https://www.city.funabashi.lg.jp/shisei/kouhou/index.html", title: "市の広報・お知らせ", desc: "船橋市公式" },
       { url: "https://www.city.funabashi.lg.jp/shisei/kouhou/001/01/p001969.html", title: "広報ふなばし（最新号）", desc: "市公式 · 市広報紙の閲覧" }
     ]}
@@ -63,6 +62,13 @@
     { v: "useful", href: "useful.html", n: "生活情報", d: "船橋市のゴミ・申請", ic: '<path d="M6 23L24 8l18 15"/><path d="M11 20v20h26V20"/><path d="M20 40V29h8v11"/>' },
     { v: "subscribe", href: "subscribe.html", n: "メール配信登録", d: "新着をメールで受信", ic: '<rect x="6" y="11" width="36" height="26" rx="3"/><path d="M7 13l17 13 17-13"/>' }
   ];
+
+  var YEAR_META = {
+    news: { title: "お知らせ", past: "過去のお知らせ（年別）", back: "← お知らせに戻る", tone: "blue", unit: "件" },
+    handouts: { title: "各種情報・チラシ", past: "過去の各種情報・チラシ（年別）", back: "← 各種情報・チラシに戻る", tone: "blue", unit: "件" },
+    newsletters: { title: "広報 タウンタウン", past: "過去の広報紙（年別）", back: "← 広報 タウンタウンに戻る", tone: "green", unit: "号" },
+    events: { title: "行事予定", past: "過去の行事予定（年別）", back: "← 行事予定に戻る", tone: "green", unit: "件" }
+  };
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -92,6 +98,65 @@
     } catch (e) { /* 端末の日付 */ }
     var now = new Date();
     return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+  }
+
+  function currentYear() {
+    return new Date().getFullYear();
+  }
+
+  function recentCutoffIso() {
+    var now = new Date();
+    var cutoff = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+    return cutoff.getFullYear() + "-" + pad(cutoff.getMonth() + 1) + "-" + pad(cutoff.getDate());
+  }
+
+  function monthEndIso(year, month) {
+    var last = new Date(year, month, 0).getDate();
+    return year + "-" + pad(month) + "-" + pad(last);
+  }
+
+  function newsIsRecent(n) {
+    return !!(n && n.date && String(n.date) >= recentCutoffIso());
+  }
+
+  function handoutIsRecent(x) {
+    if (!x || !x.year || !x.month) return false;
+    return monthEndIso(Number(x.year), Number(x.month)) >= recentCutoffIso();
+  }
+
+  function yearsWithOlderItems(items, getYear, isRecent) {
+    var seen = {};
+    (items || []).forEach(function (it) {
+      if (isRecent(it)) return;
+      var y = getYear(it);
+      if (y) seen[y] = true;
+    });
+    return Object.keys(seen).map(Number).sort(function (a, b) { return b - a; });
+  }
+
+  function queryParam(name) {
+    var re = new RegExp("(?:\\?|&)" + name + "=([^&]*)");
+    var m = re.exec(location.search || "");
+    if (!m) return null;
+    try { return decodeURIComponent(m[1].replace(/\+/g, " ")); }
+    catch (e) { return m[1]; }
+  }
+
+  function queryYear() {
+    var raw = queryParam("year");
+    if (!raw || !/^\d{4}$/.test(raw)) return null;
+    return parseInt(raw, 10);
+  }
+
+  function queryCat() {
+    var raw = queryParam("cat");
+    return raw ? String(raw).toLowerCase() : null;
+  }
+
+  function newsYear(n) {
+    if (!n || !n.date) return 0;
+    var y = parseInt(String(n.date).slice(0, 4), 10);
+    return y || 0;
   }
 
   function svg(ic) {
@@ -136,7 +201,35 @@
     return null;
   }
 
-  function newsHref(i) { return "news.html?id=" + i; }
+  function newsHref(i, year) {
+    return "news.html?id=" + i + (year ? "&year=" + year : "");
+  }
+
+  function menuBy(v) {
+    for (var i = 0; i < MENU.length; i++) if (MENU[i].v === v) return MENU[i];
+    return MENU[0];
+  }
+
+  function usefulBy(id) {
+    for (var i = 0; i < USEFUL.length; i++) if (USEFUL[i].id === id) return USEFUL[i];
+    return null;
+  }
+
+  function yearCounts(items, getYear) {
+    var map = {};
+    (items || []).forEach(function (it) {
+      var y = getYear(it);
+      if (!y) return;
+      map[y] = (map[y] || 0) + 1;
+    });
+    return map;
+  }
+
+  function pastYearList(counts, cy) {
+    return Object.keys(counts).map(Number).filter(function (y) {
+      return y < cy && counts[y] > 0;
+    }).sort(function (a, b) { return b - a; });
+  }
 
   function extLink(url) {
     if (!url) return null;
@@ -160,8 +253,8 @@
     return '<a class="hdr only-mobile" href="index.html" aria-label="トップへ戻る"><img src="' + LOGO + '" width="26" height="26" alt=""><span class="t">小室ハイランド自治会</span></a>';
   }
   function mFooter() { return '<div class="ftr only-mobile">小室ハイランド自治会</div>'; }
-  function backBtn(bottom) {
-    return '<a class="back only-mobile' + (bottom ? " bottom" : "") + '" href="index.html">← トップに戻る</a>';
+  function backBtn(href, label, bottom) {
+    return '<a class="back only-mobile' + (bottom ? " bottom" : "") + '" href="' + href + '">' + label + "</a>";
   }
   function pcHeader() {
     return '<header class="pch only-pc"><div class="pcw"><a class="brand" href="index.html" aria-label="トップへ戻る"><img src="' + LOGO + '" width="52" height="52" alt=""><span><b>小室ハイランド自治会</b><small>千葉県船橋市小室町</small></span></a></div></header>';
@@ -169,13 +262,52 @@
   function pcFooter() {
     return '<footer class="pcf only-pc">小室ハイランド自治会　千葉県船橋市小室町　© 小室ハイランド自治会</footer>';
   }
-  function pcBack() {
-    return '<a class="pcback only-pc" href="index.html">← トップに戻る</a>';
+  function pcBack(href, label) {
+    return '<a class="pcback only-pc" href="' + href + '">' + label + "</a>";
+  }
+
+  function navRow(opts, bottom) {
+    var parentHref = opts && opts.parentHref;
+    var parentLabel = opts && opts.parentLabel;
+    var h = '<div class="backs' + (bottom ? " bottom" : "") + '">';
+    if (parentHref) {
+      h += backBtn(parentHref, parentLabel, false) + pcBack(parentHref, parentLabel);
+    }
+    h += backBtn("index.html", "← トップに戻る", false) + pcBack("index.html", "← トップに戻る");
+    h += "</div>";
+    return h;
   }
 
   function tileHtml(m, nl) {
     var d = m.v === "newsletters" ? "最新 " + nlLabel(nl) : m.d;
     return '<a class="tile" data-go="' + m.v + '" href="' + m.href + '"><span class="ic" aria-hidden="true">' + svg(m.ic) + '</span><span class="n"><span>' + esc(m.n) + '</span></span><span class="d">' + esc(d) + "</span></a>";
+  }
+
+  function yearTile(kind, year, count) {
+    var meta = YEAR_META[kind];
+    var ic = menuBy(kind).ic;
+    var label = count + meta.unit;
+    return '<a class="ytile" data-tone="' + meta.tone + '" href="' + kind + ".html?year=" + year + '"><span class="ic" aria-hidden="true">' + svg(ic) + '</span><span class="n"><span>' + year + '年</span></span><span class="d">' + esc(label) + '</span><span class="ar" aria-hidden="true">›</span></a>';
+  }
+
+  function yearArchiveSection(kind, years, counts) {
+    if (!years.length) return "";
+    var h = '<h2 class="sub2">' + YEAR_META[kind].past + '</h2><div class="ytilegrid">';
+    years.forEach(function (y) { h += yearTile(kind, y, counts[y]); });
+    return h + "</div>";
+  }
+
+  function emptyThisYear() {
+    return '<p class="plead">今年の掲載はまだありません。</p>';
+  }
+
+  function emptyRecent(kind) {
+    if (kind === "handouts") return '<p class="plead">直近3か月の各種情報・チラシはありません。</p>';
+    return '<p class="plead">直近3か月のお知らせはありません。</p>';
+  }
+
+  function missingYear() {
+    return '<p class="plead">該当する年の情報はありません。</p>';
   }
 
   function pdfBtn(url, title) {
@@ -259,38 +391,94 @@
     return '<a class="item" href="' + href + '"><span class="m">' + (date ? '<span class="d">' + date + "</span>" : "") + '<span class="t">' + title + "</span>" + (sub ? '<span class="s">' + sub + "</span>" : "") + '</span><span class="ar">›</span></a>';
   }
 
-  function newsList(D) {
-    var h = '<div class="list">';
+  function newsItemsForYear(D, year) {
+    var out = [];
     (D.news || []).forEach(function (n, i) {
-      h += itemBtn(newsHref(i), (n.badge ? '<span class="new">' + esc(n.badge) + "</span>" : "") + ymd(n.date), esc(n.title));
+      if (newsYear(n) === year) out.push({ n: n, i: i });
+    });
+    return out;
+  }
+
+  function newsRecentItems(D) {
+    var out = [];
+    (D.news || []).forEach(function (n, i) {
+      if (newsIsRecent(n)) out.push({ n: n, i: i });
+    });
+    return out;
+  }
+
+  function newsItemsHtml(items, linkYear) {
+    var h = '<div class="list">';
+    items.forEach(function (row) {
+      var n = row.n;
+      h += itemBtn(newsHref(row.i, linkYear), (n.badge ? '<span class="new">' + esc(n.badge) + "</span>" : "") + ymd(n.date), esc(n.title));
     });
     return h + "</div>";
   }
 
-  function newsDetail(D, i) {
+  function newsList(D, year, linkYear) {
+    var items = newsItemsForYear(D, year);
+    if (!items.length) return missingYear();
+    return newsItemsHtml(items, linkYear);
+  }
+
+  function newsRecentList(D) {
+    var items = newsRecentItems(D);
+    if (!items.length) return emptyRecent("news");
+    return newsItemsHtml(items);
+  }
+
+  function newsDetail(D, i, year) {
     var news = D.news || [];
     var n = news[i];
-    if (!n) return newsList(D);
+    if (!n) {
+      if (year) return newsList(D, year, year);
+      return newsRecentList(D);
+    }
+    var listYear = year || null;
+    var siblings;
+    if (listYear) siblings = newsItemsForYear(D, listYear);
+    else if (newsIsRecent(n)) siblings = newsRecentItems(D);
+    else siblings = newsItemsForYear(D, newsYear(n));
+    var pos = -1;
+    for (var s = 0; s < siblings.length; s++) if (siblings[s].i === i) pos = s;
     var h = '<article class="detail"><div class="d">' + (n.badge ? '<span class="new">' + esc(n.badge) + "</span>" : "") + ymd(n.date) + "</div><h2>" + esc(n.title) + "</h2>";
     if (n.body) h += "<p>" + esc(n.body) + "</p>";
     var L = extLink(n.link);
     if (L && L.ext) h += '<a class="btn-main" href="' + esc(L.href) + '" target="_blank" rel="noopener">' + linkLabel(L.href) + " ↗</a>";
     else if (L && L.href) h += '<a class="btn-sub" href="' + esc(L.href) + '">関連ページを見る ›</a>';
     h += "</article>";
+    var listHref = listYear ? "news.html?year=" + listYear : "news.html";
     h += '<div class="nav2">';
-    h += i > 0 ? '<a href="' + newsHref(i - 1) + '">‹ 新しいお知らせ</a>' : '<span class="is-disabled">‹ 新しいお知らせ</span>';
-    h += '<a href="news.html">お知らせ一覧</a>';
-    h += i < news.length - 1 ? '<a href="' + newsHref(i + 1) + '">前のお知らせ ›</a>' : '<span class="is-disabled">前のお知らせ ›</span>';
+    h += pos > 0 ? '<a href="' + newsHref(siblings[pos - 1].i, listYear) + '">‹ 新しいお知らせ</a>' : '<span class="is-disabled">‹ 新しいお知らせ</span>';
+    h += '<a href="' + listHref + '">お知らせ一覧</a>';
+    h += pos >= 0 && pos < siblings.length - 1 ? '<a href="' + newsHref(siblings[pos + 1].i, listYear) + '">前のお知らせ ›</a>' : '<span class="is-disabled">前のお知らせ ›</span>';
     h += "</div>";
     return h;
   }
 
-  function handoutsList(D) {
+  function handoutsForYear(D, year) {
+    return (D.handouts || []).filter(function (x) { return Number(x.year) === year; });
+  }
+
+  function handoutsHtml(items) {
     var h = '<div class="list">';
-    (D.handouts || []).forEach(function (x) {
+    items.forEach(function (x) {
       h += pdfCard(x.url, x.year + "年" + x.month + "月", esc(x.title), esc(x.description));
     });
     return h + "</div>";
+  }
+
+  function handoutsList(D, year) {
+    var items = handoutsForYear(D, year);
+    if (!items.length) return missingYear();
+    return handoutsHtml(items);
+  }
+
+  function handoutsRecentList(D) {
+    var items = (D.handouts || []).filter(handoutIsRecent);
+    if (!items.length) return emptyRecent("handouts");
+    return handoutsHtml(items);
   }
 
   function nlCard(x, latest) {
@@ -305,61 +493,107 @@
     return h;
   }
 
-  function newslettersList(D) {
+  function nlRow(x) {
+    return '<div class="item pdfcard nlcard"><span class="m"><span class="t">' + esc(x.title) + "</span>" + pdfBtn(x.url, x.title) + "</span></div>";
+  }
+
+  function newslettersForYear(D, year) {
+    return (D.newsletters || []).filter(function (x) { return Number(x.year) === year; });
+  }
+
+  function newslettersHome(D) {
+    var cy = currentYear();
+    var thisYear = newslettersForYear(D, cy);
     var nl = latestNL(D);
-    if (!nl) return '<p class="plead">広報紙はまだありません。</p>';
-    var h = '<div class="list">' + nlCard(nl, true) + "</div>";
-    var past = (D.newsletters || []).filter(function (x) { return x !== nl; });
-    h += '<div class="list" style="margin-top:8px"><button type="button" class="more" data-act="past" aria-expanded="' + (pastOpen ? "true" : "false") + '">過去の号を見る（' + past.length + "件） ▼</button></div>";
-    if (pastOpen) {
-      var year = null;
-      past.forEach(function (x) {
-        if (x.year !== year) {
-          if (year !== null) h += "</div>";
-          year = x.year;
-          h += '<h2 class="sub2">' + year + '年</h2><div class="list">';
-        }
-        h += '<div class="item pdfrow"><span class="m"><span class="t">' + esc(x.title) + "</span></span>" + pdfBtn(x.url, x.title) + "</div>";
-      });
-      if (year !== null) h += "</div>";
+    var h = "";
+    if (!thisYear.length) {
+      h += emptyThisYear();
+    } else {
+      var latestThisYear = nl && Number(nl.year) === cy ? nl : thisYear[0];
+      h += '<div class="list">' + nlCard(latestThisYear, true) + "</div>";
+      var past = thisYear.filter(function (x) { return x !== latestThisYear; });
+      if (past.length) {
+        h += '<h2 class="sub2">今年のバックナンバー</h2><div class="list">';
+        past.forEach(function (x) { h += nlRow(x); });
+        h += "</div>";
+      }
     }
+    var counts = yearCounts(D.newsletters, function (x) { return Number(x.year); });
+    h += yearArchiveSection("newsletters", pastYearList(counts, cy), counts);
     return h;
   }
 
-  function eventsList(D) {
+  function newslettersYear(D, year) {
+    var items = newslettersForYear(D, year);
+    if (!items.length) return missingYear();
+    var h = '<div class="list">';
+    items.forEach(function (x) { h += nlRow(x); });
+    return h + "</div>";
+  }
+
+  function eventCard(e, done) {
+    var date = e.year + "年" + e.month + "月" + (e.day ? e.day + "日（" + wd(e.year, e.month, e.day) + "）" : "");
+    var time = (e.start_time || e.end_time) ? "　" + (e.start_time || "") + (e.end_time ? "〜" + e.end_time : "") : "";
+    var sub = (e.location ? "会場：" + esc(e.location) + "<br>" : "") + (e.descriptionLines || []).map(esc).join("<br>");
+    var h = '<div class="item" style="align-items:flex-start"><span class="m"><span class="d">' + date + time + (done ? '<span class="done">終了</span>' : "") + '</span><span class="t">' + esc(e.title) + "</span>" + (sub ? '<span class="s">' + sub + "</span>" : "");
+    if (e.map_url) h += '<a class="s" style="display:inline-block;margin-top:4px" href="' + esc(e.map_url) + '" target="_blank" rel="noopener">地図を見る ↗</a>';
+    h += "</span></div>";
+    return h;
+  }
+
+  function eventsForYear(D, year) {
+    return (D.events || []).filter(function (e) { return Number(e.year) === year; });
+  }
+
+  function eventsFromYear(D, cy) {
+    return (D.events || []).filter(function (e) { return Number(e.year) >= cy; });
+  }
+
+  function eventsSplit(list) {
     var today = todayIsoTokyo();
     var up = [], past = [];
-    (D.events || []).forEach(function (e) {
+    list.forEach(function (e) {
       var iso = e.year + "-" + pad(e.month) + "-" + pad(e.day || 1);
       (iso >= today ? up : past).push(e);
     });
-    function card(e, done) {
-      var date = e.year + "年" + e.month + "月" + (e.day ? e.day + "日（" + wd(e.year, e.month, e.day) + "）" : "");
-      var time = (e.start_time || e.end_time) ? "　" + (e.start_time || "") + (e.end_time ? "〜" + e.end_time : "") : "";
-      var sub = (e.location ? "会場：" + esc(e.location) + "<br>" : "") + (e.descriptionLines || []).map(esc).join("<br>");
-      var h = '<div class="item" style="align-items:flex-start"><span class="m"><span class="d">' + date + time + (done ? '<span class="done">終了</span>' : "") + '</span><span class="t">' + esc(e.title) + "</span>" + (sub ? '<span class="s">' + sub + "</span>" : "");
-      if (e.map_url) h += '<a class="s" style="display:inline-block;margin-top:4px" href="' + esc(e.map_url) + '" target="_blank" rel="noopener">地図を見る ↗</a>';
-      h += "</span></div>";
-      return h;
-    }
     var h = '<h2 class="sub2">これからの行事</h2><div class="list">';
-    h += up.length ? up.map(function (e) { return card(e, false); }).join("") : '<p class="plead">予定されている行事はありません。</p>';
+    h += up.length ? up.map(function (e) { return eventCard(e, false); }).join("") : '<p class="plead">予定されている行事はありません。</p>';
     h += "</div>";
     if (past.length) {
-      h += '<h2 class="sub2">終わった行事</h2><div class="list">' + past.slice().reverse().map(function (e) { return card(e, true); }).join("") + "</div>";
+      h += '<h2 class="sub2">終わった行事</h2><div class="list">' + past.slice().reverse().map(function (e) { return eventCard(e, true); }).join("") + "</div>";
     }
     return h;
   }
 
-  function usefulList() {
-    var h = "";
+  function eventsHome(D) {
+    var cy = currentYear();
+    var shown = eventsFromYear(D, cy);
+    var h = shown.length ? eventsSplit(shown) : emptyThisYear();
+    var counts = yearCounts(D.events, function (e) { return Number(e.year); });
+    h += yearArchiveSection("events", pastYearList(counts, cy), counts);
+    return h;
+  }
+
+  function eventsYear(D, year) {
+    var items = eventsForYear(D, year);
+    if (!items.length) return missingYear();
+    return eventsSplit(items);
+  }
+
+  function usefulTiles() {
+    var h = '<div class="ytilegrid utilegrid">';
     USEFUL.forEach(function (g) {
-      h += '<h2 class="sub2">' + esc(g.name) + '</h2><div class="list">';
-      g.items.forEach(function (it) {
-        h += '<a class="item extcard" href="' + esc(it.url) + '" target="_blank" rel="noopener"><span class="m"><span class="t"><span class="tt">' + esc(it.title) + '</span><span class="ext">市公式 ↗</span></span>' + (it.desc ? '<span class="s">' + esc(it.desc) + "</span>" : "") + "</span></a>";
-      });
-      h += "</div>";
+      h += '<a class="ytile utile" data-tone="orange" href="useful.html?cat=' + g.id + '"><span class="ic" aria-hidden="true">' + svg(g.ic) + '</span><span class="n"><span>' + esc(g.name) + '</span></span><span class="d">' + g.items.length + '件</span><span class="ar" aria-hidden="true">›</span></a>';
     });
+    return h + "</div>";
+  }
+
+  function usefulCategory(g) {
+    var h = '<div class="list">';
+    g.items.forEach(function (it) {
+      h += '<a class="item extcard" href="' + esc(it.url) + '" target="_blank" rel="noopener"><span class="m"><span class="t"><span class="tt">' + esc(it.title) + '</span><span class="ext">市公式 ↗</span></span>' + (it.desc ? '<span class="s">' + esc(it.desc) + "</span>" : "") + "</span></a>";
+    });
+    h += "</div>";
     h += '<p class="proto-note">リンク先は船橋市公式サイトです。市サイトの改修でアドレスが変わることがあります。開けない場合は船橋市トップからお探しください。</p>';
     return h;
   }
@@ -380,16 +614,86 @@
     return h;
   }
 
-  function pageShell(title, lead, body) {
+  function pageShell(title, lead, body, opts) {
     var h = mHeader() + pcHeader();
     h += '<div class="page-sub">';
-    h += backBtn(false) + pcBack();
+    h += navRow(opts, false);
     h += '<h1 class="ptitle">' + esc(title) + "</h1>" + (lead ? '<p class="plead">' + lead + "</p>" : "");
     h += body;
-    h += backBtn(true) + '<div class="pcback-wrap only-pc">' + pcBack() + "</div>";
+    h += navRow(opts, true);
     h += "</div>";
     h += mFooter() + pcFooter();
     return h;
+  }
+
+  function yearChildOpts(kind) {
+    return { parentHref: kind + ".html", parentLabel: YEAR_META[kind].back };
+  }
+
+  function renderNews(D) {
+    var id = queryId();
+    var year = queryYear();
+    if (id != null) {
+      var n = (D.news || [])[id];
+      var detailYear = year;
+      if (detailYear && n && newsYear(n) !== detailYear) detailYear = null;
+      var opts = null;
+      if (detailYear) {
+        opts = { parentHref: "news.html?year=" + detailYear, parentLabel: "← お知らせ（" + detailYear + "年）に戻る" };
+      }
+      return pageShell("お知らせ", "", newsDetail(D, id, detailYear), opts);
+    }
+    if (year != null) {
+      var items = newsItemsForYear(D, year);
+      var body = items.length ? newsList(D, year, year) : missingYear();
+      return pageShell("お知らせ（" + year + "年）", items.length ? "見出しを押すと、くわしい内容が開きます。" : "", body, yearChildOpts("news"));
+    }
+    var counts = yearCounts(D.news, newsYear);
+    var archiveYears = yearsWithOlderItems(D.news, newsYear, newsIsRecent);
+    var bodyHome = newsRecentList(D) + yearArchiveSection("news", archiveYears, counts);
+    return pageShell("お知らせ", "見出しを押すと、くわしい内容が開きます。", bodyHome);
+  }
+
+  function renderHandouts(D) {
+    var year = queryYear();
+    if (year != null) {
+      var items = handoutsForYear(D, year);
+      var body = items.length ? handoutsList(D, year) : missingYear();
+      return pageShell("各種情報・チラシ（" + year + "年）", items.length ? "「PDFを開く」ボタンを押すと、PDFが新しい画面で開きます。" : "", body, yearChildOpts("handouts"));
+    }
+    var counts = yearCounts(D.handouts, function (x) { return Number(x.year); });
+    var archiveYears = yearsWithOlderItems(D.handouts, function (x) { return Number(x.year); }, handoutIsRecent);
+    var bodyHome = handoutsRecentList(D) + yearArchiveSection("handouts", archiveYears, counts);
+    return pageShell("各種情報・チラシ", "「PDFを開く」ボタンを押すと、PDFが新しい画面で開きます。", bodyHome);
+  }
+
+  function renderNewsletters(D) {
+    var year = queryYear();
+    if (year != null) {
+      var items = newslettersForYear(D, year);
+      var body = items.length ? newslettersYear(D, year) : missingYear();
+      return pageShell("広報 タウンタウン（" + year + "年）", items.length ? "「PDFを開く」ボタンを押すと、PDFが新しい画面で開きます。" : "", body, yearChildOpts("newsletters"));
+    }
+    return pageShell("広報 タウンタウン", "「PDFを開く」ボタンを押すと、PDFが新しい画面で開きます。", newslettersHome(D));
+  }
+
+  function renderEvents(D) {
+    var year = queryYear();
+    if (year != null) {
+      var items = eventsForYear(D, year);
+      var body = items.length ? eventsYear(D, year) : missingYear();
+      return pageShell("行事予定（" + year + "年）", "", body, yearChildOpts("events"));
+    }
+    return pageShell("行事予定", "", eventsHome(D));
+  }
+
+  function renderUseful() {
+    var cat = queryCat();
+    var g = cat ? usefulBy(cat) : null;
+    if (g) {
+      return pageShell(g.name, "押すと外部サイトが開きます。", usefulCategory(g), { parentHref: "useful.html", parentLabel: "← 生活情報に戻る" });
+    }
+    return pageShell("生活情報", "知りたい項目を選んでください。", usefulTiles());
   }
 
   function render() {
@@ -402,17 +706,15 @@
     if (PAGE === "home") {
       html = homeMobile(D) + homePC(D);
     } else if (PAGE === "news") {
-      var id = queryId();
-      if (id != null) html = pageShell("お知らせ", "", newsDetail(D, id));
-      else html = pageShell("お知らせ", "見出しを押すと、くわしい内容が開きます。", newsList(D));
+      html = renderNews(D);
     } else if (PAGE === "handouts") {
-      html = pageShell("各種情報・チラシ", "「PDFを開く」ボタンを押すと、PDFが新しい画面で開きます。", handoutsList(D));
+      html = renderHandouts(D);
     } else if (PAGE === "newsletters") {
-      html = pageShell("広報 タウンタウン", "「PDFを開く」ボタンを押すと、PDFが新しい画面で開きます。", newslettersList(D));
+      html = renderNewsletters(D);
     } else if (PAGE === "events") {
-      html = pageShell("行事予定", "", eventsList(D));
+      html = renderEvents(D);
     } else if (PAGE === "useful") {
-      html = pageShell("生活情報", "船橋市公式サイトなど、暮らしに役立つ情報へのリンク集です。押すと外部サイトが開きます。", usefulList());
+      html = renderUseful();
     } else if (PAGE === "subscribe") {
       html = pageShell("新情報メール配信登録", "", subscribeBody());
     } else {
@@ -425,7 +727,7 @@
   }
 
   function fitTiles() {
-    var tiles = app.querySelectorAll(".tile .n");
+    var tiles = app.querySelectorAll(".tile .n, .ytile .n");
     for (var i = 0; i < tiles.length; i++) {
       var n = tiles[i], s = n.firstChild;
       if (!s) continue;
@@ -459,7 +761,7 @@
     }
   }
 
-  var RIP = ".tile,.nc,a.item,.back,.pcback,.more,.btn-main,.btn-sub,.nav2 a,.pcnews a,.pccard,.pcsec .sh a,.pdfbtn";
+  var RIP = ".tile,.ytile,.nc,a.item,.back,.pcback,.more,.btn-main,.btn-sub,.nav2 a,.pcnews a,.pccard,.pcsec .sh a,.pdfbtn";
   function decorate() {
     var els = app.querySelectorAll(RIP);
     for (var j = 0; j < els.length; j++) els[j].classList.add("rip");
@@ -481,14 +783,6 @@
     setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 650);
   }
 
-  document.addEventListener("click", function (ev) {
-    var t = ev.target.closest ? ev.target.closest("[data-act]") : null;
-    if (!t) return;
-    if (t.getAttribute("data-act") === "past") {
-      pastOpen = true;
-      render();
-    }
-  });
   document.addEventListener("pointerdown", ripple, true);
   window.addEventListener("resize", function () { fitTiles(); fitHome(); });
   window.addEventListener("hashchange", function () { if (PAGE === "news") render(); });
