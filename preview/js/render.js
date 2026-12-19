@@ -104,6 +104,36 @@
     return new Date().getFullYear();
   }
 
+  function recentCutoffIso() {
+    var now = new Date();
+    var cutoff = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+    return cutoff.getFullYear() + "-" + pad(cutoff.getMonth() + 1) + "-" + pad(cutoff.getDate());
+  }
+
+  function monthEndIso(year, month) {
+    var last = new Date(year, month, 0).getDate();
+    return year + "-" + pad(month) + "-" + pad(last);
+  }
+
+  function newsIsRecent(n) {
+    return !!(n && n.date && String(n.date) >= recentCutoffIso());
+  }
+
+  function handoutIsRecent(x) {
+    if (!x || !x.year || !x.month) return false;
+    return monthEndIso(Number(x.year), Number(x.month)) >= recentCutoffIso();
+  }
+
+  function yearsWithOlderItems(items, getYear, isRecent) {
+    var seen = {};
+    (items || []).forEach(function (it) {
+      if (isRecent(it)) return;
+      var y = getYear(it);
+      if (y) seen[y] = true;
+    });
+    return Object.keys(seen).map(Number).sort(function (a, b) { return b - a; });
+  }
+
   function queryParam(name) {
     var re = new RegExp("(?:\\?|&)" + name + "=([^&]*)");
     var m = re.exec(location.search || "");
@@ -271,6 +301,11 @@
     return '<p class="plead">今年の掲載はまだありません。</p>';
   }
 
+  function emptyRecent(kind) {
+    if (kind === "handouts") return '<p class="plead">直近3か月の各種情報・チラシはありません。</p>';
+    return '<p class="plead">直近3か月のお知らせはありません。</p>';
+  }
+
   function missingYear() {
     return '<p class="plead">該当する年の情報はありません。</p>';
   }
@@ -364,9 +399,15 @@
     return out;
   }
 
-  function newsList(D, year, linkYear) {
-    var items = newsItemsForYear(D, year);
-    if (!items.length) return emptyThisYear();
+  function newsRecentItems(D) {
+    var out = [];
+    (D.news || []).forEach(function (n, i) {
+      if (newsIsRecent(n)) out.push({ n: n, i: i });
+    });
+    return out;
+  }
+
+  function newsItemsHtml(items, linkYear) {
     var h = '<div class="list">';
     items.forEach(function (row) {
       var n = row.n;
@@ -375,15 +416,30 @@
     return h + "</div>";
   }
 
+  function newsList(D, year, linkYear) {
+    var items = newsItemsForYear(D, year);
+    if (!items.length) return missingYear();
+    return newsItemsHtml(items, linkYear);
+  }
+
+  function newsRecentList(D) {
+    var items = newsRecentItems(D);
+    if (!items.length) return emptyRecent("news");
+    return newsItemsHtml(items);
+  }
+
   function newsDetail(D, i, year) {
     var news = D.news || [];
     var n = news[i];
     if (!n) {
       if (year) return newsList(D, year, year);
-      return newsList(D, currentYear());
+      return newsRecentList(D);
     }
     var listYear = year || null;
-    var siblings = listYear ? newsItemsForYear(D, listYear) : news.map(function (item, idx) { return { n: item, i: idx }; });
+    var siblings;
+    if (listYear) siblings = newsItemsForYear(D, listYear);
+    else if (newsIsRecent(n)) siblings = newsRecentItems(D);
+    else siblings = newsItemsForYear(D, newsYear(n));
     var pos = -1;
     for (var s = 0; s < siblings.length; s++) if (siblings[s].i === i) pos = s;
     var h = '<article class="detail"><div class="d">' + (n.badge ? '<span class="new">' + esc(n.badge) + "</span>" : "") + ymd(n.date) + "</div><h2>" + esc(n.title) + "</h2>";
@@ -405,14 +461,24 @@
     return (D.handouts || []).filter(function (x) { return Number(x.year) === year; });
   }
 
-  function handoutsList(D, year) {
-    var items = handoutsForYear(D, year);
-    if (!items.length) return emptyThisYear();
+  function handoutsHtml(items) {
     var h = '<div class="list">';
     items.forEach(function (x) {
       h += pdfCard(x.url, x.year + "年" + x.month + "月", esc(x.title), esc(x.description));
     });
     return h + "</div>";
+  }
+
+  function handoutsList(D, year) {
+    var items = handoutsForYear(D, year);
+    if (!items.length) return missingYear();
+    return handoutsHtml(items);
+  }
+
+  function handoutsRecentList(D) {
+    var items = (D.handouts || []).filter(handoutIsRecent);
+    if (!items.length) return emptyRecent("handouts");
+    return handoutsHtml(items);
   }
 
   function nlCard(x, latest) {
@@ -567,7 +633,6 @@
   function renderNews(D) {
     var id = queryId();
     var year = queryYear();
-    var cy = currentYear();
     if (id != null) {
       var n = (D.news || [])[id];
       var detailYear = year;
@@ -584,20 +649,21 @@
       return pageShell("お知らせ（" + year + "年）", items.length ? "見出しを押すと、くわしい内容が開きます。" : "", body, yearChildOpts("news"));
     }
     var counts = yearCounts(D.news, newsYear);
-    var bodyHome = newsList(D, cy) + yearArchiveSection("news", pastYearList(counts, cy), counts);
+    var archiveYears = yearsWithOlderItems(D.news, newsYear, newsIsRecent);
+    var bodyHome = newsRecentList(D) + yearArchiveSection("news", archiveYears, counts);
     return pageShell("お知らせ", "見出しを押すと、くわしい内容が開きます。", bodyHome);
   }
 
   function renderHandouts(D) {
     var year = queryYear();
-    var cy = currentYear();
     if (year != null) {
       var items = handoutsForYear(D, year);
       var body = items.length ? handoutsList(D, year) : missingYear();
       return pageShell("各種情報・チラシ（" + year + "年）", items.length ? "「PDFを開く」ボタンを押すと、PDFが新しい画面で開きます。" : "", body, yearChildOpts("handouts"));
     }
     var counts = yearCounts(D.handouts, function (x) { return Number(x.year); });
-    var bodyHome = handoutsList(D, cy) + yearArchiveSection("handouts", pastYearList(counts, cy), counts);
+    var archiveYears = yearsWithOlderItems(D.handouts, function (x) { return Number(x.year); }, handoutIsRecent);
+    var bodyHome = handoutsRecentList(D) + yearArchiveSection("handouts", archiveYears, counts);
     return pageShell("各種情報・チラシ", "「PDFを開く」ボタンを押すと、PDFが新しい画面で開きます。", bodyHome);
   }
 
