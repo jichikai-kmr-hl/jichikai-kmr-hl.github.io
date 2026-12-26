@@ -13,7 +13,29 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  /** https:// またはサイト内相対パス。javascript: / data: / // などは拒否。 */
+  function isSafeUrl(url, opts) {
+    opts = opts || {};
+    var raw = String(url == null ? "" : url);
+    if (/[\u0000-\u001F\u007F]/.test(raw)) return false;
+    var u = raw.trim();
+    if (!u) return false;
+    if (/\s/.test(u)) return false;
+    if (u.indexOf("//") === 0 || u.indexOf("\\\\") === 0) return false;
+    var lower = u.toLowerCase();
+    if (lower.indexOf("https://") === 0) return true;
+    if (opts.mailto && lower.indexOf("mailto:") === 0) return true;
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u)) return false;
+    if (u.indexOf("\\") >= 0) return false;
+    return true;
+  }
+
+  function safeUrl(url, opts) {
+    return isSafeUrl(url, opts) ? String(url).trim() : "";
   }
 
   function formatDateSlash(iso) {
@@ -140,7 +162,8 @@
   }
 
   function newsHref(item) {
-    if (item.link) return item.link;
+    var link = safeUrl(item.link);
+    if (link) return link;
     return "news.html#" + item.date;
   }
 
@@ -155,7 +178,7 @@
         ? '<p class="news-summary">' + esc(item.body) + "</p>"
         : "";
     var href = newsHref(item);
-    var external = /^https?:\/\//i.test(href);
+    var external = /^https:\/\//i.test(href);
     var target = external ? ' target="_blank" rel="noopener noreferrer"' : "";
 
     if (opts.archive) {
@@ -167,9 +190,9 @@
         (item.body
           ? '<p class="news-summary">' +
             esc(item.body) +
-            (item.link
+            (safeUrl(item.link)
               ? ' <a href="' +
-                esc(item.link) +
+                esc(safeUrl(item.link)) +
                 '"' +
                 target +
                 ">詳細・関連ページ</a>"
@@ -285,12 +308,8 @@
     var metaFallback = headlines.length
       ? ""
       : '<span class="link-meta">PDF · Google ドライブで開く</span>';
-    return (
-      '<li class="newsletter-item' +
-      (n.latest ? " is-latest" : "") +
-      '"><a href="' +
-      esc(n.url) +
-      '" target="_blank" rel="noopener noreferrer">' +
+    var url = safeUrl(n.url);
+    var inner =
       '<span class="link-icon" aria-hidden="true">📄</span>' +
       '<span class="newsletter-item-body">' +
       '<span class="newsletter-item-title">' +
@@ -299,7 +318,20 @@
       "</span>" +
       headlinesHtml +
       metaFallback +
-      "</span></a></li>"
+      "</span>";
+    var body = url
+      ? '<a href="' +
+        esc(url) +
+        '" target="_blank" rel="noopener noreferrer">' +
+        inner +
+        "</a>"
+      : inner;
+    return (
+      '<li class="newsletter-item' +
+      (n.latest ? " is-latest" : "") +
+      '">' +
+      body +
+      "</li>"
     );
   }
 
@@ -319,11 +351,16 @@
       : '<p class="card-desc">' +
         esc(latest.description || "Google ドライブ上の最新号を開きます。") +
         "</p>";
+    var latestUrl = safeUrl(latest.url);
+    var latestOpen = latestUrl
+      ? '<a class="card-link" href="' +
+        esc(latestUrl) +
+        '" target="_blank" rel="noopener noreferrer">'
+      : '<div class="card-link">';
+    var latestClose = latestUrl ? "</a>" : "</div>";
     el.innerHTML =
       '<article class="card">' +
-      '<a class="card-link" href="' +
-      esc(latest.url) +
-      '" target="_blank" rel="noopener noreferrer">' +
+      latestOpen +
       '<div class="card-icon pink" aria-hidden="true">' +
       '<img src="assets/icons/icon-newsletter.png" width="48" height="48" alt="" />' +
       "</div>" +
@@ -332,7 +369,8 @@
       esc(latest.title) +
       '（PDF） <span class="badge-latest">最新号</span></h3>' +
       bodyHtml +
-      "</a></article>" +
+      latestClose +
+      "</article>" +
       '<article class="card">' +
       '<a class="card-link" href="newsletters.html">' +
       '<div class="card-icon pink" aria-hidden="true">' +
@@ -424,10 +462,11 @@
     }
     if (item.location) {
       var locInner = esc(item.location);
-      if (detailed && item.map_url) {
+      var mapUrl = detailed ? safeUrl(item.map_url) : "";
+      if (mapUrl) {
         locInner =
           '<a href="' +
-          esc(item.map_url) +
+          esc(mapUrl) +
           '" target="_blank" rel="noopener noreferrer">' +
           locInner +
           "（地図）</a>";
@@ -437,19 +476,20 @@
           locInner +
           "</span>"
       );
-    } else if (detailed && item.map_url) {
+    } else if (detailed && safeUrl(item.map_url)) {
       parts.push(
         '<span class="event-meta-item event-location"><span class="event-meta-icon" aria-hidden="true">📍</span>' +
           '<a href="' +
-          esc(item.map_url) +
+          esc(safeUrl(item.map_url)) +
           '" target="_blank" rel="noopener noreferrer">地図を開く</a></span>'
       );
     }
-    if (detailed && item.link) {
+    var eventLink = detailed ? safeUrl(item.link) : "";
+    if (eventLink) {
       parts.push(
         '<span class="event-meta-item event-ref"><span class="event-meta-icon" aria-hidden="true">🔗</span>' +
           '<a href="' +
-          esc(item.link) +
+          esc(eventLink) +
           '" target="_blank" rel="noopener noreferrer">' +
           esc(item.link_label || "参考情報") +
           "</a></span>"
@@ -616,15 +656,20 @@
     var recent = recentSource.slice(0, count || 10);
     var listHtml = recent
       .map(function (h) {
-        return (
-          '<li><a href="' +
-          esc(h.url) +
-          '" target="_blank" rel="noopener noreferrer">' +
+        var url = safeUrl(h.url);
+        var inner =
           '<span class="link-icon" aria-hidden="true">📄</span><span>' +
           esc(h.title) +
           '<span class="link-meta">' +
           esc(h.year + "年" + h.month + "月 · PDF") +
-          "</span></span></a></li>"
+          "</span></span>";
+        if (!url) return "<li>" + inner + "</li>";
+        return (
+          '<li><a href="' +
+          esc(url) +
+          '" target="_blank" rel="noopener noreferrer">' +
+          inner +
+          "</a></li>"
         );
       })
       .join("");
@@ -679,15 +724,20 @@
           '</h3><ul class="link-list">';
         byYear[y][m].forEach(function (h) {
           var meta = h.description || "PDF · Google ドライブで開く";
-          html +=
-            '<li><a href="' +
-            esc(h.url) +
-            '" target="_blank" rel="noopener noreferrer">' +
+          var url = safeUrl(h.url);
+          var inner =
             '<span class="link-icon" aria-hidden="true">📄</span><span>' +
             esc(h.title) +
             '<span class="link-meta">' +
             esc(meta) +
-            "</span></span></a></li>";
+            "</span></span>";
+          html += url
+            ? '<li><a href="' +
+              esc(url) +
+              '" target="_blank" rel="noopener noreferrer">' +
+              inner +
+              "</a></li>"
+            : "<li>" + inner + "</li>";
         });
         html += "</ul></div>";
       });

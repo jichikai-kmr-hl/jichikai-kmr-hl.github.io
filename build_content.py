@@ -18,11 +18,57 @@ from __future__ import annotations
 import csv
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 OUT = ROOT / "js" / "content-data.js"
+
+# https:// またはサイト内相対パスだけを許可する。
+# javascript: / data: / http: / プロトコル相対（//）などは拒否する。
+_SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+_CTRL_RE = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def is_safe_url(url: str, *, allow_mailto: bool = False) -> bool:
+    """リンクとして使ってよい URL か判定する。空文字は呼び出し側で扱う。"""
+    if url is None:
+        return False
+    raw = str(url)
+    if _CTRL_RE.search(raw):
+        return False
+    u = raw.strip()
+    if not u:
+        return False
+    if any(ch.isspace() for ch in u):
+        return False
+    if u.startswith("//") or u.startswith("\\\\"):
+        return False
+    lower = u.lower()
+    if lower.startswith("https://"):
+        return True
+    if allow_mailto and lower.startswith("mailto:"):
+        return True
+    if _SCHEME_RE.match(u):
+        return False
+    if "\\" in u:
+        return False
+    return True
+
+
+def sanitize_url(url: str, *, field: str, context: str) -> str:
+    """不正な URL は警告して空文字にする（安全側）。"""
+    u = (url or "").strip()
+    if not u:
+        return ""
+    if is_safe_url(u):
+        return u
+    print(
+        f"警告: 安全でないURLを除外しました（{context} / {field}）: {u!r}",
+        file=sys.stderr,
+    )
+    return ""
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -59,7 +105,11 @@ def parse_news(rows: list[dict[str, str]]) -> list[dict]:
                 "date": date,
                 "title": r.get("title", ""),
                 "body": r.get("body", ""),
-                "link": r.get("link", ""),
+                "link": sanitize_url(
+                    r.get("link", ""),
+                    field="link",
+                    context=f"news.csv {date}",
+                ),
                 "badge": r.get("badge", ""),
             }
         )
@@ -101,12 +151,17 @@ def parse_newsletters(rows: list[dict[str, str]]) -> list[dict]:
         latest_raw = (r.get("latest") or "").lower()
         latest = latest_raw in ("1", "true", "yes", "y", "○", "最新")
         headlines = split_headlines(r.get("description", ""))
+        url = sanitize_url(
+            r.get("url", ""),
+            field="url",
+            context=f"newsletters.csv {year}-{month:02d}",
+        ) or "https://drive.google.com/"
         items.append(
             {
                 "year": year,
                 "month": month,
                 "title": r.get("title", ""),
-                "url": r.get("url", "") or "https://drive.google.com/",
+                "url": url,
                 "latest": latest,
                 # 後方互換: 単一文としても使える
                 "description": " / ".join(headlines) if headlines else "",
@@ -159,7 +214,8 @@ def parse_events(rows: list[dict[str, str]]) -> list[dict]:
                 print(f"警告: 日の範囲外: day={day} — 日なしとして扱う")
                 day = None
         desc_lines = split_multiline(r.get("description", ""))
-        link = (r.get("link") or "").strip()
+        event_ctx = f"events.csv {year}-{month:02d} {r.get('title', '')}".strip()
+        link = sanitize_url(r.get("link", ""), field="link", context=event_ctx)
         link_label = (r.get("link_label") or "").strip()
         if link and not link_label:
             link_label = "参考情報"
@@ -172,7 +228,9 @@ def parse_events(rows: list[dict[str, str]]) -> list[dict]:
                 "start_time": (r.get("start_time") or "").strip(),
                 "end_time": (r.get("end_time") or "").strip(),
                 "location": (r.get("location") or "").strip(),
-                "map_url": (r.get("map_url") or "").strip(),
+                "map_url": sanitize_url(
+                    r.get("map_url", ""), field="map_url", context=event_ctx
+                ),
                 "link": link,
                 "link_label": link_label,
                 "description": "\n".join(desc_lines),
@@ -199,12 +257,17 @@ def parse_handouts(rows: list[dict[str, str]]) -> list[dict]:
         if not (1 <= month <= 12) or year < 1900:
             print(f"警告: 年月の範囲外: year={year} month={month} — スキップ")
             continue
+        url = sanitize_url(
+            r.get("url", ""),
+            field="url",
+            context=f"handouts.csv {year}-{month:02d}",
+        ) or "https://drive.google.com/"
         items.append(
             {
                 "year": year,
                 "month": month,
                 "title": r.get("title", ""),
-                "url": r.get("url", "") or "https://drive.google.com/",
+                "url": url,
                 "description": r.get("description", ""),
             }
         )
@@ -220,10 +283,20 @@ def parse_hero(rows: list[dict[str, str]]) -> list[dict]:
     for r in rows:
         image = (r.get("image") or "").strip()
         title = (r.get("title") or "").strip()
-        url = (r.get("url") or "").strip()
+        url = sanitize_url(
+            r.get("url", ""),
+            field="url",
+            context=f"hero.csv {image or title}",
+        )
         date = (r.get("date") or "").strip()
         if not image:
             print(f"警告: image が空です: {r} — スキップ")
+            continue
+        if not is_safe_url(image.replace("\\", "/")):
+            print(
+                f"警告: 安全でない画像パスを除外しました（hero.csv / image）: {image!r}",
+                file=sys.stderr,
+            )
             continue
         if date and not re.match(r"^\d{4}-\d{2}-\d{2}$", date):
             print(f"警告: 日付形式が不正です（YYYY-MM-DD）: {date!r} — 日付なしとして扱う")
@@ -237,6 +310,10 @@ def parse_hero(rows: list[dict[str, str]]) -> list[dict]:
             disk = ROOT / src
         if not disk.is_file():
             print(f"警告: 画像ファイルがありません: {disk} — 登録は続行")
+        src = sanitize_url(src, field="src", context=f"hero.csv {image}")
+        if not src:
+            print(f"警告: 画像パスが不正です: {image!r} — スキップ", file=sys.stderr)
+            continue
         items.append(
             {
                 "image": image,

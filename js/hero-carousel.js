@@ -30,11 +30,13 @@
     });
     return rows.map(function (h) {
       return {
-        src: h.src || ("assets/hero-candidates/" + h.image),
+        src: safeUrl(h.src || ("assets/hero-candidates/" + h.image)),
         label: h.title || h.image || "",
         alt: h.title || "キーイメージ",
-        url: (h.url || "").trim(),
+        url: safeUrl((h.url || "").trim()),
       };
+    }).filter(function (slide) {
+      return !!slide.src;
     });
   }
 
@@ -45,7 +47,26 @@
   }
 
   function isExternalUrl(url) {
-    return /^https?:\/\//i.test(url);
+    return /^https:\/\//i.test(url);
+  }
+
+  /** https:// またはサイト内相対パス。javascript: / data: / // などは拒否。 */
+  function isSafeUrl(url) {
+    var raw = String(url == null ? "" : url);
+    if (/[\u0000-\u001F\u007F]/.test(raw)) return false;
+    var u = raw.trim();
+    if (!u) return false;
+    if (/\s/.test(u)) return false;
+    if (u.indexOf("//") === 0 || u.indexOf("\\\\") === 0) return false;
+    var lower = u.toLowerCase();
+    if (lower.indexOf("https://") === 0) return true;
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u)) return false;
+    if (u.indexOf("\\") >= 0) return false;
+    return true;
+  }
+
+  function safeUrl(url) {
+    return isSafeUrl(url) ? String(url).trim() : "";
   }
 
   function init() {

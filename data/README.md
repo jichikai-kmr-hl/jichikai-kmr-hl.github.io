@@ -11,7 +11,7 @@ HTML を編集せず、CSV を直してビルドするだけで更新できま�
 ローカルで先に確認したい場合は次を実行してください。
 
 ```powershell
-cd C:\Users\kabuk\Documents\work\kmr-hl\pr-homepage
+cd <作業フォルダ>\pr-homepage
 python build_content.py
 ```
 

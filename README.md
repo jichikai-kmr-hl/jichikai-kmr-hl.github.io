@@ -13,7 +13,7 @@
 | サイト（正規 URL） | https://jichikai-kmr-hl.github.io/ |
 | サイト本体のリポジトリ | https://github.com/jichikai-kmr-hl/jichikai-kmr-hl.github.io （公開ブランチ `github-pages`） |
 | 旧 URL の転送専用 | https://github.com/jichikai-kmr-hl/pr-homepage |
-| 作業フォルダ | `C:\Users\kabuk\Documents\work\kmr-hl\pr-homepage\` |
+| 作業フォルダ | `<作業フォルダ>\pr-homepage\` |
 
 旧アドレス `https://jichikai-kmr-hl.github.io/pr-homepage/` は、転送専用リポジトリの GitHub Pages がルートへ飛ばします（HTTP 301 ではなく、meta refresh と JavaScript）。QR や古いブックマークはそのままで使えます。
 
@@ -181,7 +181,7 @@ https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=https://groups.goo
 エクスプローラーで `index.html` をダブルクリックするか、次を実行:
 
 ```powershell
-Start-Process "C:\Users\kabuk\Documents\work\kmr-hl\pr-homepage\index.html"
+Start-Process "<作業フォルダ>\pr-homepage\index.html"
 ```
 
 ## 運用のポイント

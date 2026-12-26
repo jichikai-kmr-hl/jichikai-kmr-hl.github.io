@@ -75,10 +75,29 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  /** https:// またはサイト内相対パス。javascript: / data: / // などは拒否。mailto は必要箇所だけ許可。 */
+  function isSafeUrl(url, opts) {
+    opts = opts || {};
+    var raw = String(url == null ? "" : url);
+    if (/[\u0000-\u001F\u007F]/.test(raw)) return false;
+    var u = raw.trim();
+    if (!u) return false;
+    if (/\s/.test(u)) return false;
+    if (u.indexOf("//") === 0 || u.indexOf("\\\\") === 0) return false;
+    var lower = u.toLowerCase();
+    if (lower.indexOf("https://") === 0) return true;
+    if (opts.mailto && lower.indexOf("mailto:") === 0) return true;
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u)) return false;
+    if (u.indexOf("\\") >= 0) return false;
+    return true;
+  }
+  function safeUrl(url, opts) {
+    return isSafeUrl(url, opts) ? String(url).trim() : "";
+  }
   function pad(n) { n = Number(n); return (n < 10 ? "0" : "") + n; }
   function ymd(d) {
     if (!d || d.length < 10) return esc(d);
-    return d.slice(0, 4) + "/" + d.slice(5, 7) + "/" + d.slice(8, 10);
+    return esc(d.slice(0, 4) + "/" + d.slice(5, 7) + "/" + d.slice(8, 10));
   }
   function wd(y, m, d) { return "日月火水木金土"[new Date(y, m - 1, d).getDay()]; }
 
@@ -232,17 +251,19 @@
   }
 
   function extLink(url) {
-    if (!url) return null;
-    if (/^https?:/i.test(url)) return { href: url, ext: true };
-    if (/^news\.html/.test(url)) return { href: "news.html" };
-    if (/^useful\.html/.test(url)) return { href: "useful.html" };
-    if (/mailing-list/.test(url)) return { href: "subscribe.html" };
-    if (/^handouts/.test(url)) return { href: "handouts.html" };
-    if (/^newsletters/.test(url)) return { href: "newsletters.html" };
-    if (/^events/.test(url)) return { href: "events.html" };
-    if (/^subscribe/.test(url)) return { href: "subscribe.html" };
-    if (/^index\.html/.test(url)) return { href: "index.html" };
-    return { href: SITE + url, ext: true };
+    var safe = safeUrl(url);
+    if (!safe) return null;
+    if (/^https:\/\//i.test(safe)) return { href: safe, ext: true };
+    if (/^news\.html/.test(safe)) return { href: "news.html" };
+    if (/^useful\.html/.test(safe)) return { href: "useful.html" };
+    if (/mailing-list/.test(safe)) return { href: "subscribe.html" };
+    if (/^handouts/.test(safe)) return { href: "handouts.html" };
+    if (/^newsletters/.test(safe)) return { href: "newsletters.html" };
+    if (/^events/.test(safe)) return { href: "events.html" };
+    if (/^subscribe/.test(safe)) return { href: "subscribe.html" };
+    if (/^index\.html/.test(safe)) return { href: "index.html" };
+    var joined = safeUrl(SITE + safe.replace(/^\//, ""));
+    return joined ? { href: joined, ext: true } : null;
   }
   function linkLabel(url) {
     if (/drive\.google/.test(url)) return "資料（PDF）を開く";
@@ -311,13 +332,16 @@
   }
 
   function pdfBtn(url, title) {
-    return '<a class="pdfbtn" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' + esc(title) + 'のPDFを開く">PDFを開く ↗</a>';
+    var safe = safeUrl(url);
+    if (!safe) return "";
+    return '<a class="pdfbtn" href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(title) + 'のPDFを開く">PDFを開く ↗</a>';
   }
   function mapBtn(e) {
-    return e.map_url ? '<a class="pdfbtn" href="' + esc(e.map_url) + '" target="_blank" rel="noopener" aria-label="' + esc(e.title) + 'の地図を見る">地図を見る ↗</a>' : "";
+    var safe = e && safeUrl(e.map_url);
+    return safe ? '<a class="pdfbtn" href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(e.title) + 'の地図を見る">地図を見る ↗</a>' : "";
   }
   function pdfCard(url, date, title, sub) {
-    return '<div class="item pdfcard"><span class="m">' + (date ? '<span class="d">' + date + "</span>" : "") + '<span class="t">' + title + "</span>" + (sub ? '<span class="s">' + sub + "</span>" : "") + pdfBtn(url, title) + "</span></div>";
+    return '<div class="item pdfcard"><span class="m">' + (date ? '<span class="d">' + esc(date) + "</span>" : "") + '<span class="t">' + title + "</span>" + (sub ? '<span class="s">' + sub + "</span>" : "") + pdfBtn(url, title) + "</span></div>";
   }
 
   function homeMobile(D) {
@@ -332,7 +356,11 @@
       h += '<a class="nc" href="' + newsHref(ni) + '"><span class="m"><span class="d">' + (n.badge ? '<span class="new">' + esc(n.badge) + "</span>" : "") + "お知らせ　" + ymd(n.date) + '</span><span class="t">' + esc(n.title) + '</span></span><span class="ar">›</span></a>';
     }
     if (nl) {
-      h += '<a class="nc" href="' + esc(nl.url) + '" target="_blank" rel="noopener"><span class="m"><span class="d">広報紙　' + nl.year + "/" + pad(nl.month) + '/01 発行</span><span class="t">' + esc(nl.title) + '</span></span><span class="ar">›</span></a>';
+      var nlUrl = safeUrl(nl.url);
+      var nlInner = '<span class="m"><span class="d">広報紙　' + esc(nl.year + "/" + pad(nl.month) + "/01") + ' 発行</span><span class="t">' + esc(nl.title) + '</span></span><span class="ar">›</span>';
+      h += nlUrl
+        ? '<a class="nc" href="' + esc(nlUrl) + '" target="_blank" rel="noopener noreferrer">' + nlInner + "</a>"
+        : '<span class="nc">' + nlInner + "</span>";
     }
     h += '</div><div class="grid">';
     MENU.forEach(function (m) { h += tileHtml(m, nl); });
@@ -341,7 +369,7 @@
   }
 
   function pcActCard(date, title, sub, action) {
-    return '<div class="pccard actcard">' + (date ? '<span class="d">' + date + "</span>" : "") + '<span class="t">' + title + "</span>" + (sub ? '<span class="s">' + sub + "</span>" : "") + '<span class="btnrow">' + (action || "") + "</span></div>";
+    return '<div class="pccard actcard">' + (date ? '<span class="d">' + esc(date) + "</span>" : "") + '<span class="t">' + title + "</span>" + (sub ? '<span class="s">' + sub + "</span>" : "") + '<span class="btnrow">' + (action || "") + "</span></div>";
   }
 
   function homePC(D) {
@@ -445,7 +473,7 @@
     var h = '<article class="detail"><div class="d">' + (n.badge ? '<span class="new">' + esc(n.badge) + "</span>" : "") + ymd(n.date) + "</div><h2>" + esc(n.title) + "</h2>";
     if (n.body) h += "<p>" + esc(n.body) + "</p>";
     var L = extLink(n.link);
-    if (L && L.ext) h += '<a class="btn-main" href="' + esc(L.href) + '" target="_blank" rel="noopener">' + linkLabel(L.href) + " ↗</a>";
+    if (L && L.ext) h += '<a class="btn-main" href="' + esc(L.href) + '" target="_blank" rel="noopener noreferrer">' + linkLabel(L.href) + " ↗</a>";
     else if (L && L.href) h += '<a class="btn-sub" href="' + esc(L.href) + '">関連ページを見る ›</a>';
     h += "</article>";
     var listHref = listYear ? "news.html?year=" + listYear : "news.html";
@@ -533,10 +561,11 @@
 
   function eventCard(e, done) {
     var date = e.year + "年" + e.month + "月" + (e.day ? e.day + "日（" + wd(e.year, e.month, e.day) + "）" : "");
-    var time = (e.start_time || e.end_time) ? "　" + (e.start_time || "") + (e.end_time ? "〜" + e.end_time : "") : "";
+    var time = (e.start_time || e.end_time) ? "　" + esc(e.start_time || "") + (e.end_time ? "〜" + esc(e.end_time) : "") : "";
     var sub = (e.location ? "会場：" + esc(e.location) + "<br>" : "") + (e.descriptionLines || []).map(esc).join("<br>");
-    var h = '<div class="item" style="align-items:flex-start"><span class="m"><span class="d">' + date + time + (done ? '<span class="done">終了</span>' : "") + '</span><span class="t">' + esc(e.title) + "</span>" + (sub ? '<span class="s">' + sub + "</span>" : "");
-    if (e.map_url) h += '<a class="s" style="display:inline-block;margin-top:4px" href="' + esc(e.map_url) + '" target="_blank" rel="noopener">地図を見る ↗</a>';
+    var h = '<div class="item" style="align-items:flex-start"><span class="m"><span class="d">' + esc(date) + time + (done ? '<span class="done">終了</span>' : "") + '</span><span class="t">' + esc(e.title) + "</span>" + (sub ? '<span class="s">' + sub + "</span>" : "");
+    var mapUrl = safeUrl(e.map_url);
+    if (mapUrl) h += '<a class="s" style="display:inline-block;margin-top:4px" href="' + esc(mapUrl) + '" target="_blank" rel="noopener noreferrer">地図を見る ↗</a>';
     h += "</span></div>";
     return h;
   }
@@ -611,7 +640,9 @@
   function usefulCategory(g) {
     var h = '<div class="list">';
     g.items.forEach(function (it) {
-      h += '<a class="item extcard" href="' + esc(it.url) + '" target="_blank" rel="noopener"><span class="m"><span class="t"><span class="tt">' + esc(it.title) + '</span><span class="ext">市公式 ↗</span></span>' + (it.desc ? '<span class="s">' + esc(it.desc) + "</span>" : "") + "</span></a>";
+      var usefulUrl = safeUrl(it.url);
+      if (!usefulUrl) return;
+      h += '<a class="item extcard" href="' + esc(usefulUrl) + '" target="_blank" rel="noopener noreferrer"><span class="m"><span class="t"><span class="tt">' + esc(it.title) + '</span><span class="ext">市公式 ↗</span></span>' + (it.desc ? '<span class="s">' + esc(it.desc) + "</span>" : "") + "</span></a>";
     });
     h += "</div>";
     h += '<p class="proto-note">リンク先は船橋市公式サイトです。市サイトの改修でアドレスが変わることがあります。開けない場合は船橋市トップからお探しください。</p>';
@@ -622,14 +653,14 @@
     var S = SUBSCRIBE;
     var h = '<div class="box"><p>' + S.intro + "</p></div>";
     h += '<h2 class="sub2">登録のしかた</h2><div class="box"><p>' + S.how + "</p>";
-    h += '<a class="btn-main" href="' + S.mailtoSub + '">登録メールを送る</a>';
+    h += '<a class="btn-main" href="' + esc(safeUrl(S.mailtoSub, { mailto: true })) + '">登録メールを送る</a>';
     h += '<div class="addr"><small>ボタンでメールアプリが開かないときは、このアドレスに、件名も本文も空のままメールを送ってください。</small>' + esc(S.addrSub) + "</div></div>";
     h += '<h2 class="sub2">送信したあとの手順</h2><div class="box"><p>メール送信サービス（Google グループというサービスを利用しています）から、確認のメールが届きます。</p>';
     h += '<p class="warn">ここが大切です<br>確認メールの「このグループに参加」は押さないでください。そのメールに、そのまま返信すると登録できます。</p>';
     h += "<p>その確認メールに<strong>そのまま返信</strong>してください。件名も本文も変えなくて大丈夫です。返信すれば登録は完了です。あらためて完了メールは届きません。</p>";
     h += "<p>携帯電話会社のメールアドレス（docomo / au / SoftBank など）の場合は、googlegroups.com からのメールを受け取れるように、受信許可に追加してください。確認メールが来ないときは、迷惑メールフォルダを見てください。</p></div>";
     h += '<h2 class="sub2">登録を解除したいとき</h2><div class="box"><p>広報メールを止めるときは、下のボタンを押してください。件名も本文も空のままで送信すると、登録を解除できます。</p>';
-    h += '<a class="btn-sub" href="' + S.mailtoUnsub + '">登録解除のメールを送る</a>';
+    h += '<a class="btn-sub" href="' + esc(safeUrl(S.mailtoUnsub, { mailto: true })) + '">登録解除のメールを送る</a>';
     h += '<div class="addr"><small>登録解除用のメールアドレス</small>' + esc(S.addrUnsub) + "</div></div>";
     return h;
   }
