@@ -287,14 +287,17 @@
     return '<a class="pcback only-pc" href="' + href + '">' + label + "</a>";
   }
 
-  function navRow(opts, bottom) {
+  function navRow(opts, bottom, mode) {
     var parentHref = opts && opts.parentHref;
     var parentLabel = opts && opts.parentLabel;
-    var h = '<div class="backs' + (bottom ? " bottom" : "") + '">';
+    var multi = !!parentHref;
+    var h = '<div class="backs' + (bottom ? " bottom" : "") + (multi ? " backs-multi" : "") + (mode === "pc" ? " backs-pc" : "") + (mode === "mobile" ? " backs-mobile" : "") + '">';
     if (parentHref) {
-      h += backBtn(parentHref, parentLabel, false) + pcBack(parentHref, parentLabel);
+      if (mode !== "pc") h += backBtn(parentHref, parentLabel, false);
+      if (mode !== "mobile") h += pcBack(parentHref, parentLabel);
     }
-    h += backBtn("index.html", "← トップに戻る", false) + pcBack("index.html", "← トップに戻る");
+    if (mode !== "pc") h += backBtn("index.html", "← トップに戻る", false);
+    if (mode !== "mobile") h += pcBack("index.html", "← トップに戻る");
     h += "</div>";
     return h;
   }
@@ -362,7 +365,7 @@
         ? '<a class="nc" href="' + esc(nlUrl) + '" target="_blank" rel="noopener noreferrer">' + nlInner + "</a>"
         : '<span class="nc">' + nlInner + "</span>";
     }
-    h += '</div><div class="grid">';
+    h += '</div><div class="sec sec-menu">メニュー</div><div class="grid">';
     MENU.forEach(function (m) { h += tileHtml(m, nl); });
     h += "</div>" + mFooter() + "</div>";
     return h;
@@ -666,9 +669,10 @@
   }
 
   function pageShell(title, lead, body, opts) {
-    var h = mHeader() + pcHeader();
+    var h = pcHeader();
+    h += '<div class="subtop only-mobile' + (opts && opts.parentHref ? " subtop-multi" : "") + '">' + mHeader() + navRow(opts, false, "mobile") + "</div>";
     h += '<div class="page-sub">';
-    h += navRow(opts, false);
+    h += navRow(opts, false, "pc");
     h += '<h1 class="ptitle">' + esc(title) + "</h1>" + (lead ? '<p class="plead">' + lead + "</p>" : "");
     h += body;
     h += navRow(opts, true);
@@ -796,16 +800,34 @@
     return window.matchMedia("(max-width: 699px)").matches;
   }
 
+  function isShortNarrow() {
+    return window.matchMedia("(max-width: 480px) and (max-height: 640px)").matches;
+  }
+
+  function resetHomeFit() {
+    var tiles = app.querySelectorAll(".home .tile");
+    for (var i = 0; i < tiles.length; i++) {
+      tiles[i].style.minHeight = "";
+      var sv = tiles[i].querySelector("svg");
+      if (sv) { sv.style.width = ""; sv.style.height = ""; }
+    }
+  }
+
   function fitHome() {
     if (!isMobile() || PAGE !== "home") return;
     var home = app.querySelector(".home");
     if (!home) return;
     home.style.minHeight = "";
+    resetHomeFit();
     var tiles = app.querySelectorAll(".home .tile");
-    for (var k = 0; k < 6 && document.documentElement.scrollHeight > window.innerHeight + 1; k++) {
+    if (!tiles.length) return;
+    /* 狭い低い画面では6ボタンを新着より上に置くので、新着まで1画面に収めようとして縮小しない */
+    if (isShortNarrow()) return;
+    var last = tiles[tiles.length - 1];
+    for (var k = 0; k < 6 && last.getBoundingClientRect().bottom > window.innerHeight - 20; k++) {
       for (var i = 0; i < tiles.length; i++) {
         var mh = parseFloat(getComputedStyle(tiles[i]).minHeight);
-        tiles[i].style.minHeight = Math.max(64, mh - 8) + "px";
+        tiles[i].style.minHeight = Math.max(88, mh - 8) + "px";
         var sv = tiles[i].querySelector("svg");
         if (sv && k > 1) { sv.style.width = "26px"; sv.style.height = "26px"; }
       }

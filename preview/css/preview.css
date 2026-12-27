@@ -114,6 +114,7 @@ body[data-page="home"] .view.home { min-height: 100vh; min-height: 100dvh; }
   line-height: 1.2;
   flex: none;
 }
+.sec-menu { display: none; }
 .sec:before { content: ""; width: 4px; height: 14px; background: var(--tertiary); border-radius: 9999px; flex: none; }
 .news2 { flex: none; }
 .nc {
@@ -199,6 +200,15 @@ body[data-page="home"] .view.home { min-height: 100vh; min-height: 100dvh; }
 .tile .d { font-size: 12px; color: var(--on-surface-variant); line-height: 1.2; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ftr { flex: none; text-align: center; font-size: 11px; color: var(--on-surface-variant); height: 19px; line-height: 19px; }
 .page-sub { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.subtop { flex: none; }
+.backs-pc { display: none; }
+.view.home .hdr { order: 1; }
+.view.home .wel { order: 2; }
+.view.home .sec:not(.sec-menu) { order: 3; }
+.view.home .news2 { order: 4; }
+.view.home .sec-menu { order: 5; }
+.view.home .grid { order: 6; }
+.view.home .ftr { order: 7; }
 
 /* 標準スマホ（おおむね 361px 以上・パソコン未満） */
 @media (min-width: 361px) and (max-width: 699px) {
@@ -255,6 +265,7 @@ body[data-page="home"] .view.home { min-height: 100vh; min-height: 100dvh; }
   gap: 6px;
   margin: 6px 5px 4px;
 }
+.backs.backs-pc { display: none; }
 .backs .back, .backs .pcback { margin: 0; }
 .backs.bottom { margin-top: 12px; }
 @media (min-width: 361px) and (max-width: 699px) {
@@ -790,6 +801,8 @@ div.item:hover { background: #FFFFFF; box-shadow: none; }
     padding: 14px 10px;
     margin-top: 20px;
   }
+  .backs.backs-pc { display: flex; }
+  .backs.backs-mobile { display: none; }
   .list { padding: 0; gap: 10px; }
   .detail, .box { margin: 0; }
   .item .t { font-size: 18px; }
@@ -806,4 +819,103 @@ div.item:hover { background: #FFFFFF; box-shadow: none; }
   .pcgrid, .pcgrid.two { grid-template-columns: 1fr; }
   .pcmenu { grid-template-columns: repeat(3, 1fr); }
   .ytilegrid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* らくらくフォン等の拡大ボタンに最下部が隠れない余白。通常スマホ幅でも支障が出ない範囲。 */
+@media (max-width: 699px) {
+  #app {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/*
+ * 縦の表示領域が狭い端末（らくらくフォン標準ブラウザ想定）。
+ * 幅 480px 以下かつ高さ 640px 以下のときだけ効かせ、
+ * 通常スマホ（例: 390×844）とパソコン（1280×800）の見え方は変えない。
+ */
+@media (max-width: 480px) and (max-height: 640px) {
+  .hdr { height: 40px; padding: 0 8px; gap: 6px; }
+  .hdr img { width: 28px; height: 28px; }
+  .hdr .t { font-size: 17px; }
+  .wel { min-height: 0; padding: 4px 8px 3px; }
+  .wel .w { font-size: 16px; }
+  .wel .sub { display: none; }
+  .sec { font-size: 14.5px; margin: 6px 8px 4px; }
+  .nc { margin: 0 6px 5px; width: calc(100% - 12px); padding: 6px 10px; }
+  .nc .d { font-size: 12.5px; }
+  .nc .t { font-size: 15.5px; }
+  .view.home .sec-menu { display: flex; order: 3; }
+  .view.home .grid { order: 4; flex: none; }
+  .view.home .sec:not(.sec-menu) { order: 5; }
+  .view.home .news2 { order: 6; }
+  .grid {
+    gap: 6px;
+    padding: 4px 6px 8px;
+    grid-template-rows: repeat(3, minmax(96px, auto));
+  }
+  .tile { min-height: 96px; border-radius: 16px; }
+  .tile .ic { width: 48px; height: 34px; margin-bottom: 3px; }
+  .tile .ic svg { width: 28px; height: 28px; }
+  .tile .n { font-size: 18px; margin-top: 1px; }
+  .tile .d { font-size: 12.5px; margin-top: 1px; }
+  .ftr { font-size: 12px; height: 22px; line-height: 22px; }
+
+  .subtop {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 4px;
+    background: var(--surface-low);
+    border-bottom: 1px solid var(--outline-variant);
+    min-height: 44px;
+  }
+  .subtop .hdr {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    min-height: 36px;
+    padding: 0;
+    border-bottom: 0;
+    background: transparent;
+  }
+  .subtop .backs {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    max-width: 62%;
+  }
+  .subtop .back {
+    min-height: 36px;
+    height: auto;
+    margin: 0;
+    padding: 4px 8px;
+    font-size: 13px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .subtop-multi .hdr {
+    flex: none;
+    width: auto;
+    position: relative;
+  }
+  .subtop-multi .hdr .t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .subtop-multi .backs {
+    flex: 1 1 auto;
+    max-width: none;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  .ptitle { font-size: 20px; margin: 6px 8px 2px; }
+  .plead { font-size: 14.5px; margin: 0 8px 6px; }
 }
