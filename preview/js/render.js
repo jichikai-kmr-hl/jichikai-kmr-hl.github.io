@@ -365,7 +365,7 @@
         ? '<a class="nc" href="' + esc(nlUrl) + '" target="_blank" rel="noopener noreferrer">' + nlInner + "</a>"
         : '<span class="nc">' + nlInner + "</span>";
     }
-    h += '</div><div class="sec sec-menu">メニュー</div><div class="grid">';
+    h += '</div><div class="grid">';
     MENU.forEach(function (m) { h += tileHtml(m, nl); });
     h += "</div>" + mFooter() + "</div>";
     return h;
@@ -821,7 +821,7 @@
     resetHomeFit();
     var tiles = app.querySelectorAll(".home .tile");
     if (!tiles.length) return;
-    /* 狭い低い画面では6ボタンを新着より上に置くので、新着まで1画面に収めようとして縮小しない */
+    /* 狭い低い画面は CSS で案内文・新着1件・余白を詰める。fitHome の縮小ループは使わない */
     if (isShortNarrow()) return;
     var last = tiles[tiles.length - 1];
     for (var k = 0; k < 6 && last.getBoundingClientRect().bottom > window.innerHeight - 20; k++) {
