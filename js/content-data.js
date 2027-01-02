@@ -4,11 +4,25 @@ window.SITE_CONTENT = {
   "generated": true,
   "news": [
     {
+      "date": "2027-01-01",
+      "title": "広報紙「タウンタウン」2027年1月号を発行しました",
+      "body": "最新号を紙での配付、及びPDFファイルのダウンロードが可能です。",
+      "link": "https://drive.google.com/open?id=1Bpj1kB0qNQi9Uthy8SwOMOj7L93bQY9p&usp=drive_fs",
+      "badge": "NEW"
+    },
+    {
+      "date": "2026-12-01",
+      "title": "広報紙「タウンタウン」2026年12月号を発行しました",
+      "body": "最新号を紙での配付、及びPDFファイルのダウンロードが可能です。",
+      "link": "https://drive.google.com/open?id=1fQme1RlGOnsklxWAImuy1umifkPmYEgS&usp=drive_fs",
+      "badge": ""
+    },
+    {
       "date": "2026-11-18",
       "title": "児童相談所虐待対応ダイヤル「189」について",
       "body": "こども家庭庁から、児童相談所虐待対応ダイヤル「189（いちはやく）」のポスターが届きました。「虐待かもしれない」と思ったときは、189にお電話ください。24時間365日つながり、名前を言わなくても、間違っていても構いません。通話料はかからず、秘密は守られます。ポスターのPDFを公開しています。",
       "link": "https://drive.google.com/open?id=1WMgxihwtMeDhS2PewDaA2e3yU_hC-QPi&usp=drive_fs",
-      "badge": "NEW"
+      "badge": ""
     },
     {
       "date": "2026-11-01",
@@ -97,11 +111,45 @@ window.SITE_CONTENT = {
   ],
   "newsletters": [
     {
+      "year": 2027,
+      "month": 1,
+      "title": "タウンタウン 2027年1月号",
+      "url": "https://drive.google.com/open?id=1Bpj1kB0qNQi9Uthy8SwOMOj7L93bQY9p&usp=drive_fs",
+      "latest": true,
+      "description": "北部清掃工場・リサイクルセンター見学会のご案内 / 令和９年度 自治会役員の選出について / 乾電池式 LED センサーライトの配付 / 歳末助け合い募金のご報告 / 高齢者インフルエンザ予防接種の期間延長 / 小室公民館の催しについて",
+      "headlines": [
+        "北部清掃工場・リサイクルセンター見学会のご案内",
+        "令和９年度 自治会役員の選出について",
+        "乾電池式 LED センサーライトの配付",
+        "歳末助け合い募金のご報告",
+        "高齢者インフルエンザ予防接種の期間延長",
+        "小室公民館の催しについて"
+      ]
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "title": "タウンタウン 2026年12月号",
+      "url": "https://drive.google.com/open?id=1fQme1RlGOnsklxWAImuy1umifkPmYEgS&usp=drive_fs",
+      "latest": false,
+      "description": "年末年始のごみ収集について / 年末のお餅・お茶の配付について / 年末の夜間パトロールと火災予防について / 県道のガス管入れ替え工事について / 年末年始の急病の際の受診先について / 小室公民館の催しについて / 「船橋をきれいにする日」の中止について / 赤い羽根共同募金について",
+      "headlines": [
+        "年末年始のごみ収集について",
+        "年末のお餅・お茶の配付について",
+        "年末の夜間パトロールと火災予防について",
+        "県道のガス管入れ替え工事について",
+        "年末年始の急病の際の受診先について",
+        "小室公民館の催しについて",
+        "「船橋をきれいにする日」の中止について",
+        "赤い羽根共同募金について"
+      ]
+    },
+    {
       "year": 2026,
       "month": 11,
       "title": "タウンタウン 2026年11月号",
       "url": "https://drive.google.com/open?id=1dIHFMlPb9K4lKgd__L4ZHqZTQ8RNe2Wa&usp=drive_fs",
-      "latest": true,
+      "latest": false,
       "description": "総合防災訓練が行われます / 第４６回「船橋をきれいにする日」について / 福祉まつりが開催されます / 指定ごみ袋以外でも出せる臨時措置は終了しました / 敬老祝賀会の記念品について / クリスマス・正月電飾ボランティアについて / 社会福祉協議会の賛助会費について / 小室公民館の１１月の催しについて",
       "headlines": [
         "総合防災訓練が行われます",
